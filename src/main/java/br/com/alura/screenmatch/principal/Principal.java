@@ -7,8 +7,10 @@ import br.com.alura.screenmatch.service.ConsumoApi;
 import br.com.alura.screenmatch.service.ConverteDados;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 public class Principal {
     //instâncias
@@ -21,36 +23,46 @@ public class Principal {
     private final String API_KEY = "&apikey=2bc5a089";
 
 
-    public void exibeMenu(){
+    public void exibeMenu() {
         //O usuário digita o nome da série
         System.out.println("Digite o nome da série para busca");
         var nomeSerie = leitura.nextLine();
         var json = consumo.obterDados(ENDERECO + nomeSerie.replace(" ", "+") + API_KEY);
 
         //conversor
-        DadosSerie dados = conversor.obterDados (json, DadosSerie.class);
+        DadosSerie dados = conversor.obterDados(json, DadosSerie.class);
         System.out.println(dados);
 
         //busca os dados da temporada
         List<DadosTemporada> temporadas = new ArrayList<>();
 
         //Busca os dados das Temporadas
-        for (int i = 1; i<=dados.totalTemporadas(); i++) {
+        for (int i = 1; i <= dados.totalTemporadas(); i++) {
             json = consumo.obterDados(ENDERECO + nomeSerie.replace(" ", "+") + "&Season=" + i + API_KEY);
             DadosTemporada dadosTemporada = conversor.obterDados(json, DadosTemporada.class);
             temporadas.add(dadosTemporada);
         }
         temporadas.forEach(System.out::println);
 
-//        //exibe apenas os titulos dos EP
+        //exibe os titulos dos EP
 //        for (int i = 0; i < dados.totalTemporadas(); i++) {
 //            List<DadosEpisodio> episodiosTemporada = temporadas.get(i).episodios();
 //            for (int j = 0; j < episodiosTemporada.size(); j++) {
 //                System.out.println(episodiosTemporada.get(j).titulo());
 //            }
 //        }
-
         temporadas.forEach(t -> t.episodios().forEach(e -> System.out.println(e.numero() + "- " + e.titulo())));
 
+        //faz o top 5 episodios mais bem avaliados
+        List<DadosEpisodio> dadosEpisodios = temporadas.stream()
+                .flatMap(t -> t.episodios().stream())
+                .collect(Collectors.toUnmodifiableList());
+
+        System.out.println("\n===TOP 5 EPISÓDIOS===");
+        dadosEpisodios.stream()
+                .filter(e -> !e.avaliacao().equalsIgnoreCase("N/A"))
+                .sorted(Comparator.comparing(DadosEpisodio::avaliacao).reversed())
+                .limit(5)
+                .forEach(System.out::println);
     }
 }
