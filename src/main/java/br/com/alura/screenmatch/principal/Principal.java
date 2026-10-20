@@ -7,6 +7,8 @@ import br.com.alura.screenmatch.model.Episodio;
 import br.com.alura.screenmatch.service.ConsumoApi;
 import br.com.alura.screenmatch.service.ConverteDados;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,7 +21,7 @@ public class Principal {
     private ConsumoApi consumo = new ConsumoApi();
     private ConverteDados conversor = new ConverteDados();
 
-    //E ndereço da API
+    //Endereço da API
     private final String ENDERECO = "https://www.omdbapi.com/?t=";
     private final String API_KEY = "&apikey=2bc5a089";
 
@@ -46,12 +48,6 @@ public class Principal {
     temporadas.forEach(System.out::println);
 
     //Exibe os titulos dos EP
-//        for (int i = 0; i < dados.totalTemporadas(); i++) {
-//            List<DadosEpisodio> episodiosTemporada = temporadas.get(i).episodios();
-//            for (int j = 0; j < episodiosTemporada.size(); j++) {
-//                System.out.println(episodiosTemporada.get(j).titulo());
-//            }
-//        }
     temporadas.forEach(t -> t.episodios().forEach(e -> System.out.println(e.numero() + "- " + e.titulo())));
 
     //Faz o top 5 episodios mais bem avaliados
@@ -74,5 +70,21 @@ public class Principal {
 
     episodios.forEach(System.out::println);
 
-    }
+    //Imprimi os episódios filtrando pelo ano indicado
+    System.out.println("A partir de qual ano você deseja visualizar os episódios ?");
+    var ano = leitura.nextInt();
+    leitura.nextLine();
+
+    LocalDate dataBusca = LocalDate.of(ano, 1,1);
+
+    DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    episodios.stream()
+            .filter(e -> e.getDataLancamento().isAfter(dataBusca))
+            .forEach(e -> System.out.println(
+                    "Temporada: " + e.getTemporada() +
+                            " Episódio: " + e.getNumeroEpisodio() +
+                            " Data de lançamento: " + e.getDataLancamento().format(formatador)
+            ));
+}
 }
