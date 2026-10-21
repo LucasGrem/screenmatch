@@ -9,10 +9,7 @@ import br.com.alura.screenmatch.service.ConverteDados;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class Principal {
@@ -70,21 +67,42 @@ public class Principal {
 
     episodios.forEach(System.out::println);
 
-    //Imprimi os episódios filtrando pelo ano indicado
-    System.out.println("A partir de qual ano você deseja visualizar os episódios ?");
-    var ano = leitura.nextInt();
-    leitura.nextLine();
+//    //Retorna o episódio que o usuário digita
+//    System.out.println("Digite um trecho do título do episódio");
+//    var trechoTitulo = leitura.nextLine();
+//        Optional<Episodio> episodioBuscado = episodios.stream()
+//                .filter(e -> e.getTitulo().toUpperCase().contains(trechoTitulo.toLowerCase()))
+//                .findFirst();
+//        if (episodioBuscado.isPresent()) {
+//            System.out.println("Episódio encontrado!");
+//            System.out.println("Temporada: " + episodioBuscado.get().getTemporada() +
+//                    "\nTítulo: " + episodioBuscado.get().getTitulo());
+//        } else {
+//            System.out.println("Episódio não encontrado!");
+//        }
 
-    LocalDate dataBusca = LocalDate.of(ano, 1,1);
+//    //Imprimi os episódios filtrando pelo ano indicado
+//    System.out.println("A partir de qual ano você deseja visualizar os episódios ?");
+//    var ano = leitura.nextInt();
+//    leitura.nextLine();
+//
+//    LocalDate dataBusca = LocalDate.of(ano, 1,1);
+//
+//    DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+//
+//    episodios.stream()
+//            .filter(e -> e.getDataLancamento().isAfter(dataBusca))
+//            .forEach(e -> System.out.println(
+//                    "Temporada: " + e.getTemporada() +
+//                            " Episódio: " + e.getNumeroEpisodio() +
+//                            " Data de lançamento: " + e.getDataLancamento().format(formatador)
+//            ));
 
-    DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-    episodios.stream()
-            .filter(e -> e.getDataLancamento().isAfter(dataBusca))
-            .forEach(e -> System.out.println(
-                    "Temporada: " + e.getTemporada() +
-                            " Episódio: " + e.getNumeroEpisodio() +
-                            " Data de lançamento: " + e.getDataLancamento().format(formatador)
-            ));
+    //Busca as avaliações por temporada
+    Map<Integer,Double> avaliacoesPorTemporada = episodios.stream()
+            .filter(e -> e.getAvaliacao() > 0.0)
+            .collect(Collectors.groupingBy(Episodio::getTemporada,
+                    Collectors.averagingDouble(Episodio::getAvaliacao)));
+        System.out.println(avaliacoesPorTemporada);
 }
 }
