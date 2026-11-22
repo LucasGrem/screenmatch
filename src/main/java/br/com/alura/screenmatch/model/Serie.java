@@ -1,5 +1,6 @@
 package br.com.alura.screenmatch.model;
 
+import br.com.alura.screenmatch.service.ConsultaGemini;
 import com.fasterxml.jackson.annotation.JsonAlias;
 
 import java.util.Optional;
@@ -22,7 +23,7 @@ public class Serie{
         this.dataLancamento = dadosSerie.dataLancamento();
         this.genero = Categoria.fromString(dadosSerie.genero().split(",")[0].trim()); //pega a primeira palavra antes da virgula
         this.atores = dadosSerie.atores();
-        this.sinopse = dadosSerie.sinopse();
+        this.sinopse = ConsultaGemini.obterTraducao(dadosSerie.sinopse()).trim();
         this.poster = dadosSerie.poster();
     }
 
