@@ -7,13 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalDouble;
 
+//defini como  tabela no banco
 @Entity
 @Table (name = "series")
 public class Serie{
     @Id
-    @GeneratedValue (strategy = GenerationType.IDENTITY)
+    @GeneratedValue (strategy = GenerationType.IDENTITY) // faz que o id seja auto incremental
     private long id;
-    @Column (unique = true)
+    @Column (unique = true) //o atribuito "titulo" nunca se repete
     private String titulo;
     private Integer totalTemporadas;
     private Double avaliacao;
@@ -24,7 +25,7 @@ public class Serie{
     private String sinopse;
     private String poster;
 
-    @Transient
+    @OneToMany(mappedBy = "serie") //relaciona a tabela Serie com Episodio
     private List<Episodio> episodios = new ArrayList<>();
 
     public Serie() {}
