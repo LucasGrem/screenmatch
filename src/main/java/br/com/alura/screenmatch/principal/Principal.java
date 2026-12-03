@@ -20,6 +20,7 @@ public class Principal {
     private final String API_KEY = "&apikey=2bc5a089";
     private List<DadosSerie> dadosSeries = new ArrayList<>();
 
+    //injeção de dependência
     private SerieRepository repositorio;
 
     public Principal(SerieRepository repositorio) {
@@ -89,10 +90,7 @@ public class Principal {
     }
 
     private void listarSeriesBuscadas(){
-        List<Serie> series = new ArrayList<>();
-        series = dadosSeries.stream()
-                .map(d -> new Serie(d))
-                .collect(Collectors.toList());
+        List<Serie> series = repositorio.findAll();
         series.stream()
                 .sorted(Comparator.comparing(Serie::getGenero))
                 .forEach(System.out::println);
